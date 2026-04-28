@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Prompt Gate</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  :root { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  body { background: #f7f7f8; color: #1f2937; }
+  .orb {
+    width: 56px; height: 56px; border-radius: 9999px;
+    background: radial-gradient(circle at 35% 30%, #ffffff 0%, #d8b4fe 25%, #a855f7 60%, #6b21a8 100%);
+    box-shadow: 0 0 40px rgba(168,85,247,0.45), 0 0 12px rgba(168,85,247,0.6) inset;
+  }
+  .gradient-text {
+    background: linear-gradient(90deg,#a855f7,#ec4899);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  textarea::-webkit-scrollbar { width: 6px; }
+  textarea::-webkit-scrollbar-thumb { background: #d1d5db; border-radius: 3px; }
+  .spinner {
+    width: 18px; height: 18px; border: 2px solid #e5e7eb; border-top-color: #a855f7;
+    border-radius: 9999px; animation: spin 0.8s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .sidebar-icon {
+    display:flex; align-items:center; justify-content:center;
+    width:40px; height:40px; border-radius:10px; color:#6b7280; cursor:pointer;
+    transition: background .15s, color .15s;
+  }
+  .sidebar-icon:hover { background:#f3f4f6; color:#111827; }
+  .sidebar-icon.active { background:#f3e8ff; color:#7c3aed; }
+  .toggle { width:34px; height:20px; background:#7c3aed; border-radius:9999px; position:relative; cursor:pointer; }
+  .toggle::after { content:""; position:absolute; top:2px; left:16px; width:16px; height:16px; background:#fff; border-radius:9999px; transition:left .2s; }
+  .toggle.off { background:#d1d5db; }
+  .toggle.off::after { left:2px; }
+</style>
+</head>
+<body class="min-h-screen">
+<div class="flex min-h-screen">
+  <!-- Sidebar -->
+  <aside class="w-16 bg-white border-r border-gray-200 flex flex-col items-center py-4 gap-2">
+    <div class="w-10 h-10 rounded-full bg-gradient-to-br from-gray-800 to-black flex items-center justify-center text-white text-xs mb-3">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18"/></svg>
+    </div>
+    <div class="sidebar-icon active" title="Home">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12l9-9 9 9"/><path d="M5 10v10h14V10"/></svg>
+    </div>
+    <div class="sidebar-icon" title="Chats">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+    </div>
+    <div class="sidebar-icon" title="History">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+    </div>
+    <div class="sidebar-icon" title="Tools">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2l8 8-10 10H4v-8z"/></svg>
+    </div>
+    <div class="sidebar-icon" title="Library">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h18v13H3z"/><path d="M3 7l3-4h12l3 4"/></svg>
+    </div>
+    <div class="sidebar-icon" title="Share">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="12" r="2"/><circle cx="18" cy="6" r="2"/><circle cx="18" cy="18" r="2"/><path d="M8 11l8-4M8 13l8 4"/></svg>
+    </div>
+    <div class="sidebar-icon" title="Data">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v6c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 11v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></svg>
+    </div>
+    <div class="flex-1"></div>
+    <div class="sidebar-icon" title="Support">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 14v-2a9 9 0 0 1 18 0v2"/><rect x="3" y="14" width="4" height="6" rx="1"/><rect x="17" y="14" width="4" height="6" rx="1"/></svg>
+    </div>
+    <div class="sidebar-icon" title="Settings">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+    </div>
+    <div class="w-9 h-9 rounded-full bg-gray-300 mt-2 overflow-hidden">
+      <div class="w-full h-full bg-gradient-to-br from-amber-200 to-amber-500"></div>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <main class="flex-1 flex flex-col">
+    <!-- Top bar -->
+    <header class="flex items-center justify-between px-6 py-3">
+      <div class="flex items-center gap-2 bg-white border border-gray-200 rounded-lg px-3 py-1.5 text-sm shadow-sm cursor-pointer">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="6" cy="6" r="2"/><circle cx="18" cy="18" r="2"/><circle cx="18" cy="6" r="2"/><path d="M8 6h8M6 8v8M18 8v8"/></svg>
+        <span>ChatGPT 4o</span>
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+      </div>
+      <div class="flex items-center gap-2">
+        <button class="flex items-center gap-2 bg-white border border-gray-200 rounded-lg px-3 py-1.5 text-sm shadow-sm">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4"/></svg>
+          Search thread
+        </button>
+        <button class="flex items-center gap-2 bg-white border border-gray-200 rounded-lg px-3 py-1.5 text-sm shadow-sm">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+          Invite
+        </button>
+        <button class="flex items-center gap-2 bg-black text-white rounded-lg px-3 py-1.5 text-sm shadow-sm">
+          <span class="text-lg leading-none">+</span> New Thread
+        </button>
+      </div>
+    </header>
+
+    <!-- Center -->
+    <section class="flex-1 flex flex-col items-center px-6 pt-8">
+      <div class="w-full max-w-3xl flex flex-col items-center">
+        <div class="orb mb-6"></div>
+        <h1 class="text-4xl font-medium text-center" id="greeting">Good Afternoon, User</h1>
+        <h2 class="text-4xl font-medium text-center mt-1">What's on <span class="gradient-text">your mind?</span></h2>
+
+        <!-- Input box -->
+        <div class="w-full mt-8 bg-white rounded-2xl shadow-md border border-gray-100 p-4">
+          <div class="flex items-start gap-2">
+            <svg class="mt-2 text-purple-500 shrink-0" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3v4M3 5h4M6 17v4M4 19h4M13 3l2.5 6.5L22 12l-6.5 2.5L13 21l-2.5-6.5L4 12l6.5-2.5z"/></svg>
+            <textarea id="prompt" rows="1" placeholder="Ask AI a question or make a request..."
+              class="w-full resize-none outline-none bg-transparent text-sm placeholder-gray-400 py-2 max-h-48"></textarea>
+          </div>
+          <div class="flex items-center justify-between mt-3">
+            <div class="flex items-center gap-2">
+              <button class="flex items-center gap-2 text-sm border border-gray-200 rounded-lg px-3 py-1.5 hover:bg-gray-50">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.5l-9 9a5 5 0 0 1-7-7l9-9a3.5 3.5 0 0 1 5 5l-9 9a2 2 0 0 1-3-3l8-8"/></svg>
+                Attach
+              </button>
+              <button class="flex items-center gap-2 text-sm border border-gray-200 rounded-lg px-3 py-1.5 hover:bg-gray-50">
+                Writing Styles
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+              </button>
+            </div>
+            <div class="flex items-center gap-3">
+              <div class="flex items-center gap-2 text-sm text-gray-600">
+                <div class="toggle" id="citationToggle"></div>
+                <span>Citation</span>
+              </div>
+              <button id="sendBtn" class="w-8 h-8 rounded-lg bg-black text-white flex items-center justify-center hover:bg-gray-800">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Suggestions -->
+        <div class="w-full mt-8">
+          <p class="text-xs font-medium tracking-wider text-gray-500 mb-3">GET STARTED WITH AN EXAMPLE BELOW</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <div class="suggestion bg-white/60 hover:bg-white border border-gray-100 rounded-xl p-4 cursor-pointer transition" data-text="Write a to-do list for a personal project">
+              <p class="text-sm text-gray-800">Write a to-do list for a personal project</p>
+              <svg class="mt-6 text-gray-500" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+            </div>
+            <div class="suggestion bg-white/60 hover:bg-white border border-gray-100 rounded-xl p-4 cursor-pointer transition" data-text="Generate an email to reply to a job offer">
+              <p class="text-sm text-gray-800">Generate an email to reply to a job offer</p>
+              <svg class="mt-6 text-gray-500" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>
+            </div>
+            <div class="suggestion bg-white/60 hover:bg-white border border-gray-100 rounded-xl p-4 cursor-pointer transition" data-text="Summarize this article in one paragraph">
+              <p class="text-sm text-gray-800">Summarize this article in one paragraph</p>
+              <svg class="mt-6 text-gray-500" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            </div>
+            <div class="suggestion bg-white/60 hover:bg-white border border-gray-100 rounded-xl p-4 cursor-pointer transition" data-text="How does AI work in a technical capacity">
+              <p class="text-sm text-gray-800">How does AI work in a technical capacity</p>
+              <svg class="mt-6 text-gray-500" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+            </div>
+          </div>
+        </div>
+
+        <!-- Response -->
+        <div id="responseWrap" class="w-full mt-8 hidden">
+          <div id="responseBox" class="bg-white border border-gray-100 rounded-2xl shadow-sm p-5 text-sm text-gray-800 whitespace-pre-wrap"></div>
+        </div>
+
+        <div class="h-12"></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+  const API_BASE_URL = "YOUR_BACKEND_URL"; // Update for production deployment
+  const API_URL = `${API_BASE_URL}/v1/chat`;
+  const API_KEY = "YOUR_API_KEY_HERE"; // Replace with your own key before running
+
+  const greeting = document.getElementById("greeting");
+  const hour = new Date().getHours();
+  const part = hour < 12 ? "Morning" : hour < 17 ? "Afternoon" : "Evening";
+  greeting.textContent = `Good ${part}, User`;
+
+  const promptEl = document.getElementById("prompt");
+  const sendBtn = document.getElementById("sendBtn");
+  const responseWrap = document.getElementById("responseWrap");
+  const responseBox = document.getElementById("responseBox");
+  const toggle = document.getElementById("citationToggle");
+
+  toggle.addEventListener("click", () => toggle.classList.toggle("off"));
+
+  promptEl.addEventListener("input", () => {
+    promptEl.style.height = "auto";
+    promptEl.style.height = Math.min(promptEl.scrollHeight, 192) + "px";
+  });
+
+  document.querySelectorAll(".suggestion").forEach(el => {
+    el.addEventListener("click", () => {
+      promptEl.value = el.dataset.text;
+      promptEl.dispatchEvent(new Event("input"));
+      promptEl.focus();
+    });
+  });
+
+  promptEl.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && !e.shiftKey) {
+      e.preventDefault();
+      sendPrompt();
+    }
+  });
+  sendBtn.addEventListener("click", sendPrompt);
+
+  function showError(msg) {
+    responseBox.innerHTML = `<span class="text-red-500">${msg}</span>`;
+  }
+
+  let inFlight = false;
+  async function sendPrompt() {
+    const text = promptEl.value.trim();
+    if (!text || inFlight) return;
+    inFlight = true;
+
+    responseWrap.classList.remove("hidden");
+    responseBox.innerHTML = `<div class="flex items-center gap-3 text-gray-500"><div class="spinner"></div><span>Thinking...</span></div>`;
+
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 60000);
+
+    try {
+      const res = await fetch(API_URL, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "X-API-KEY": API_KEY
+        },
+        body: JSON.stringify({ prompt: text }),
+        signal: controller.signal
+      });
+      clearTimeout(timeoutId);
+
+      if (res.status === 401) {
+        showError("Unauthorized: Invalid API Key");
+        return;
+      }
+      if (res.status === 403) {
+        showError("Blocked by security policy");
+        return;
+      }
+      if (!res.ok) {
+        showError("Server error: " + res.status);
+        return;
+      }
+
+      const data = await res.json().catch(() => ({}));
+      const out = data.response ?? data.message ?? data.output ?? data.result ?? data.text ?? JSON.stringify(data, null, 2);
+      responseBox.textContent = typeof out === "string" ? out : JSON.stringify(out, null, 2);
+    } catch (err) {
+      if (err.name === 'AbortError') {
+        showError("Request timed out");
+      } else {
+        showError("Network error or backend unreachable");
+      }
+    } finally {
+      clearTimeout(timeoutId);
+      inFlight = false;
+    }
+  }
+</script>
+</body>
+</html>
