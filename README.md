@@ -99,7 +99,7 @@ A high-level endpoint for chat applications. It evaluates the prompt and, if saf
 All configuration is handled via environment variables in the `.env` file. Key variables include:
 - `GATEWAY_API_KEY`: Authentication key for the gateway.
 - `ANTHROPIC_API_KEY`: Key for the Claude classifier.
-- `RISK_BLOCK_THRESHOLD`: Score above which prompts are blocked (default: 0.75).
+- `RISK_BLOCK_THRESHOLD`: Score above which prompts are blocked (default: 0.75)..
 
 ### Local vs Production
 - **Local (dev)**: Set `ENV=dev`. Critical keys like `GATEWAY_API_KEY` are optional; the system will warn but continue to run.
